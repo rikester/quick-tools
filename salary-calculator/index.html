@@ -128,6 +128,7 @@
         <p class="sub">See the true compounded lifetime value of negotiating a higher starting offer.</p>
       </div>
       <div style="display:flex; gap:8px;">
+        <button id="copySummaryBtn" class="btn-ghost" type="button">Copy Result Summary</button>
         <button id="exportCsvBtn" class="btn-ghost" type="button">Export CSV</button>
       </div>
     </header>
@@ -267,6 +268,18 @@
         a.download = "salary-negotiation-compounding.csv";
         a.click();
         URL.revokeObjectURL(url);
+      });
+
+      document.getElementById("copySummaryBtn").addEventListener("click", () => {
+        const d = calc();
+        const text = `Negotiating a ${fmt(d.counter - d.init)} salary bump + ${fmt(d.bonus)} bonus compounds into ${fmt(d.gainN)} extra lifetime earnings over ${d.years} years. Free calculator: https://rikester.github.io/quick-tools/salary-calculator/`;
+        const btn = document.getElementById("copySummaryBtn");
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            btn.textContent = "Copied!";
+            setTimeout(() => (btn.textContent = "Copy Result Summary"), 2000);
+          });
+        }
       });
 
       calc();

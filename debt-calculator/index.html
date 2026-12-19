@@ -114,11 +114,11 @@
     td input { padding: 5px 7px; font-size: 0.85rem; }
     .compare-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
       margin-top: 14px;
     }
-    @media (max-width: 520px) { .compare-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 720px) { .compare-grid { grid-template-columns: 1fr; } }
     .stat-box {
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -162,6 +162,7 @@
         <p class="subtitle">Compare Snowball vs. Avalanche payoff speeds, calculate interest saved, and check your cash runway â€” 100% private in your browser.</p>
       </div>
       <div class="pill-row">
+        <button id="copySummaryBtn" class="btn-ghost" type="button">Copy Result Summary</button>
         <button id="exportCsvBtn" class="btn-ghost" type="button">Export CSV</button>
         <button id="resetDemoBtn" class="btn-ghost" type="button">Reset Sample Data</button>
       </div>
@@ -218,15 +219,23 @@
         </div>
 
         <div class="compare-grid">
+          <div class="stat-box" id="baselineBox">
+            <div class="muted">Minimums Only (Baseline)</div>
+            <div class="big-num" id="baselineMonths">&mdash;</div>
+            <div class="muted" id="baselineInterest">Interest: &mdash;</div>
+            <div class="muted">$0 extra/mo</div>
+          </div>
           <div class="stat-box" id="avalancheBox">
-            <div class="muted">Avalanche (Highest APR First) <span id="avalancheBadge" class="badge" style="display:none;">Saves Most</span></div>
-            <div class="big-num" id="avalancheMonths">â€”</div>
-            <div class="muted" id="avalancheInterest">Interest: â€”</div>
+            <div class="muted">Avalanche (Highest APR) <span id="avalancheBadge" class="badge" style="display:none;">Saves Most</span></div>
+            <div class="big-num" id="avalancheMonths">&mdash;</div>
+            <div class="muted" id="avalancheInterest">Interest: &mdash;</div>
+            <div class="muted" id="avalancheSaved">Saves: $0</div>
           </div>
           <div class="stat-box" id="snowballBox">
-            <div class="muted">Snowball (Smallest Balance First) <span id="snowballBadge" class="badge" style="display:none;">Fastest Win</span></div>
-            <div class="big-num" id="snowballMonths">â€”</div>
-            <div class="muted" id="snowballInterest">Interest: â€”</div>
+            <div class="muted">Snowball (Smallest Bal) <span id="snowballBadge" class="badge" style="display:none;">Fastest Win</span></div>
+            <div class="big-num" id="snowballMonths">&mdash;</div>
+            <div class="muted" id="snowballInterest">Interest: &mdash;</div>
+            <div class="muted" id="snowballSaved">Saves: $0</div>
           </div>
         </div>
         <p class="muted" id="savingsSummary" style="margin-top: 12px;"></p>
@@ -284,16 +293,48 @@
   <script>
     (function () {
       const STORAGE_KEY = "income_engine_debt_calc_v1";
+      const SETTINGS_KEY = "income_engine_debt_calc_settings_v2";
       const DEFAULT_DEBTS = [
         { id: 1, name: "Credit Card A", balance: 4200, apr: 22.9, min: 125 },
         { id: 2, name: "Auto Loan", balance: 8500, apr: 6.4, min: 240 },
         { id: 3, name: "Medical Bill", balance: 1100, apr: 0.0, min: 55 }
       ];
+      const DEFAULT_SETTINGS = { extra: 150, cashSaved: 4500, monthlyEssentials: 2800, monthlySave: 300 };
 
       let debts = loadDebts();
       const debtTableBody = document.getElementById("debtTableBody");
       const extraSlider = document.getElementById("extraSlider");
       const extraLabel = document.getElementById("extraLabel");
+      const cashSavedEl = document.getElementById("cashSaved");
+      const monthlyEssentialsEl = document.getElementById("monthlyEssentials");
+      const monthlySaveEl = document.getElementById("monthlySave");
+      let lastSummaryText = "";
+
+      function loadSettings() {
+        try {
+          const raw = localStorage.getItem(SETTINGS_KEY);
+          if (raw) {
+            const p = JSON.parse(raw);
+            extraSlider.value = p.extra ?? DEFAULT_SETTINGS.extra;
+            cashSavedEl.value = p.cashSaved ?? DEFAULT_SETTINGS.cashSaved;
+            monthlyEssentialsEl.value = p.monthlyEssentials ?? DEFAULT_SETTINGS.monthlyEssentials;
+            monthlySaveEl.value = p.monthlySave ?? DEFAULT_SETTINGS.monthlySave;
+          }
+        } catch (_) {}
+      }
+
+      function saveSettings() {
+        try {
+          localStorage.setItem(SETTINGS_KEY, JSON.stringify({
+            extra: Number(extraSlider.value) || 0,
+            cashSaved: Number(cashSavedEl.value) || 0,
+            monthlyEssentials: Number(monthlyEssentialsEl.value) || 0,
+            monthlySave: Number(monthlySaveEl.value) || 0
+          }));
+        } catch (_) {}
+      }
+
+      loadSettings();
 
       function loadDebts() {
         try {
@@ -459,10 +500,18 @@
         const av = simulate("avalanche", extra);
         const sn = simulate("snowball", extra);
 
+        document.getElementById("baselineMonths").textContent = base.stalled ? "50+ yrs" : base.months + " mo";
+        document.getElementById("baselineInterest").textContent = "Interest: " + fmtMoney(base.interest);
+
         document.getElementById("avalancheMonths").textContent = av.stalled ? "50+ yrs" : av.months + " mo";
         document.getElementById("avalancheInterest").textContent = "Interest: " + fmtMoney(av.interest);
+        const avSaved = Math.max(0, base.interest - av.interest);
+        document.getElementById("avalancheSaved").textContent = "Saves: " + fmtMoney(avSaved);
+
         document.getElementById("snowballMonths").textContent = sn.stalled ? "50+ yrs" : sn.months + " mo";
         document.getElementById("snowballInterest").textContent = "Interest: " + fmtMoney(sn.interest);
+        const snSaved = Math.max(0, base.interest - sn.interest);
+        document.getElementById("snowballSaved").textContent = "Saves: " + fmtMoney(snSaved);
 
         const avBadge = document.getElementById("avalancheBadge");
         const snBadge = document.getElementById("snowballBadge");
@@ -474,33 +523,36 @@
         avBox.classList.toggle("winner", av.interest <= sn.interest);
         snBox.classList.toggle("winner", sn.months < av.months);
 
-        const savedVsMin = Math.max(0, base.interest - av.interest);
         const monthsSaved = Math.max(0, base.months - av.months);
         document.getElementById("savingsSummary").textContent =
           extra > 0
-            ? `Adding ${fmtMoney(extra)}/mo cuts ${monthsSaved} months and saves ${fmtMoney(savedVsMin)} in interest vs. minimums.`
+            ? `Adding ${fmtMoney(extra)}/mo cuts ${monthsSaved} months and saves ${fmtMoney(avSaved)} in interest vs. minimums.`
             : "Move the slider above to see how extra monthly payments accelerate your debt-free date.";
 
+        lastSummaryText = `My Debt Payoff Plan: ${fmtMoney(total)} total debt | Adding ${fmtMoney(extra)}/mo cuts ${monthsSaved} months & saves ${fmtMoney(avSaved)} in interest (Avalanche: ${av.months} mo vs Baseline: ${base.months} mo). Free zero-login calculator: https://rikester.github.io/quick-tools/debt-calculator/`;
+
+        saveSettings();
         updateRunway();
       }
 
       function updateRunway() {
-        const cash = Math.max(0, parseFloat(document.getElementById("cashSaved").value) || 0);
-        const essentials = Math.max(1, parseFloat(document.getElementById("monthlyEssentials").value) || 1);
-        const saveMo = Math.max(0, parseFloat(document.getElementById("monthlySave").value) || 0);
+        const cash = Math.max(0, parseFloat(cashSavedEl.value) || 0);
+        const essentials = Math.max(1, parseFloat(monthlyEssentialsEl.value) || 1);
+        const saveMo = Math.max(0, parseFloat(monthlySaveEl.value) || 0);
 
         const months = cash / essentials;
         const target6 = essentials * 6;
         const gap = Math.max(0, target6 - cash);
 
         document.getElementById("runwayMonths").textContent = months.toFixed(1) + " months";
-        document.getElementById("runwayTarget").textContent = `Target (6 mo): ${fmtMoney(target6)} Â· Gap: ${fmtMoney(gap)}`;
+        document.getElementById("runwayTarget").textContent = `Target (6 mo): ${fmtMoney(target6)} \u00b7 Gap: ${fmtMoney(gap)}`;
         document.getElementById("runwayEta").textContent =
           gap === 0
             ? "You have reached a full 6-month emergency fund!"
             : saveMo > 0
               ? `At ${fmtMoney(saveMo)}/mo, 6-month target reached in ${Math.ceil(gap / saveMo)} months.`
               : "Set a monthly savings contribution to estimate your 6-month target date.";
+        saveSettings();
       }
 
       document.getElementById("addDebtForm").addEventListener("submit", (e) => {
@@ -523,10 +575,27 @@
       });
 
       document.getElementById("resetDemoBtn").addEventListener("click", () => {
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+          localStorage.removeItem(SETTINGS_KEY);
+        } catch (_) {}
         debts = DEFAULT_DEBTS.map((d) => ({ ...d }));
-        saveDebts();
+        extraSlider.value = DEFAULT_SETTINGS.extra;
+        cashSavedEl.value = DEFAULT_SETTINGS.cashSaved;
+        monthlyEssentialsEl.value = DEFAULT_SETTINGS.monthlyEssentials;
+        monthlySaveEl.value = DEFAULT_SETTINGS.monthlySave;
         renderDebts();
         updateCalculations();
+      });
+
+      document.getElementById("copySummaryBtn").addEventListener("click", () => {
+        const btn = document.getElementById("copySummaryBtn");
+        if (navigator.clipboard && navigator.clipboard.writeText && lastSummaryText) {
+          navigator.clipboard.writeText(lastSummaryText).then(() => {
+            btn.textContent = "Copied!";
+            setTimeout(() => (btn.textContent = "Copy Result Summary"), 2000);
+          });
+        }
       });
 
       document.getElementById("exportCsvBtn").addEventListener("click", () => {

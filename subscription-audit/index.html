@@ -130,6 +130,7 @@
         <p class="sub">Tag each recurring charge Keep, Pause, or Cancel—and see what those leaks cost over 10 years.</p>
       </div>
       <div style="display:flex; gap:8px;">
+        <button id="copySummaryBtn" class="btn-ghost" type="button">Copy Result Summary</button>
         <button id="exportCsvBtn" class="btn-ghost" type="button">Export CSV</button>
         <button id="resetBtn" class="btn-ghost" type="button">Reset Sample</button>
       </div>
@@ -305,7 +306,21 @@
           btn.addEventListener("click", () => {
             items = items.filter((x) => x.id !== item.id);
             save();
-            render();
+            document.getElementById("copySummaryBtn").addEventListener("click", () => {
+        const monthlySaved = items.filter((i) => i.action === "Cancel" || i.action === "Pause").reduce((s, i) => s + (Number(i.cost) || 0), 0);
+        const r = 0.07 / 12;
+        const fv10 = monthlySaved > 0 ? monthlySaved * ((Math.pow(1 + r, 120) - 1) / r) : 0;
+        const text = `I just audited my subscriptions and found ${fmt(monthlySaved)}/mo (${fmt(monthlySaved * 12)}/yr) in leaks — worth ${fmt(fv10)} invested over 10 years. Free auditor: https://rikester.github.io/quick-tools/subscription-audit/`;
+        const btn = document.getElementById("copySummaryBtn");
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            btn.textContent = "Copied!";
+            setTimeout(() => (btn.textContent = "Copy Result Summary"), 2000);
+          });
+        }
+      });
+
+      render();
           });
           tdDel.appendChild(btn);
 
@@ -324,13 +339,41 @@
         items.unshift({ id: Date.now(), name, cost, action });
         save();
         e.target.reset();
-        render();
+        document.getElementById("copySummaryBtn").addEventListener("click", () => {
+        const monthlySaved = items.filter((i) => i.action === "Cancel" || i.action === "Pause").reduce((s, i) => s + (Number(i.cost) || 0), 0);
+        const r = 0.07 / 12;
+        const fv10 = monthlySaved > 0 ? monthlySaved * ((Math.pow(1 + r, 120) - 1) / r) : 0;
+        const text = `I just audited my subscriptions and found ${fmt(monthlySaved)}/mo (${fmt(monthlySaved * 12)}/yr) in leaks — worth ${fmt(fv10)} invested over 10 years. Free auditor: https://rikester.github.io/quick-tools/subscription-audit/`;
+        const btn = document.getElementById("copySummaryBtn");
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            btn.textContent = "Copied!";
+            setTimeout(() => (btn.textContent = "Copy Result Summary"), 2000);
+          });
+        }
+      });
+
+      render();
       });
 
       document.getElementById("resetBtn").addEventListener("click", () => {
         items = DEFAULTS.map((x) => ({ ...x }));
         save();
-        render();
+        document.getElementById("copySummaryBtn").addEventListener("click", () => {
+        const monthlySaved = items.filter((i) => i.action === "Cancel" || i.action === "Pause").reduce((s, i) => s + (Number(i.cost) || 0), 0);
+        const r = 0.07 / 12;
+        const fv10 = monthlySaved > 0 ? monthlySaved * ((Math.pow(1 + r, 120) - 1) / r) : 0;
+        const text = `I just audited my subscriptions and found ${fmt(monthlySaved)}/mo (${fmt(monthlySaved * 12)}/yr) in leaks — worth ${fmt(fv10)} invested over 10 years. Free auditor: https://rikester.github.io/quick-tools/subscription-audit/`;
+        const btn = document.getElementById("copySummaryBtn");
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            btn.textContent = "Copied!";
+            setTimeout(() => (btn.textContent = "Copy Result Summary"), 2000);
+          });
+        }
+      });
+
+      render();
       });
 
       document.getElementById("exportCsvBtn").addEventListener("click", () => {
@@ -344,6 +387,20 @@
         a.download = "subscription-audit.csv";
         a.click();
         URL.revokeObjectURL(url);
+      });
+
+      document.getElementById("copySummaryBtn").addEventListener("click", () => {
+        const monthlySaved = items.filter((i) => i.action === "Cancel" || i.action === "Pause").reduce((s, i) => s + (Number(i.cost) || 0), 0);
+        const r = 0.07 / 12;
+        const fv10 = monthlySaved > 0 ? monthlySaved * ((Math.pow(1 + r, 120) - 1) / r) : 0;
+        const text = `I just audited my subscriptions and found ${fmt(monthlySaved)}/mo (${fmt(monthlySaved * 12)}/yr) in leaks — worth ${fmt(fv10)} invested over 10 years. Free auditor: https://rikester.github.io/quick-tools/subscription-audit/`;
+        const btn = document.getElementById("copySummaryBtn");
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            btn.textContent = "Copied!";
+            setTimeout(() => (btn.textContent = "Copy Result Summary"), 2000);
+          });
+        }
       });
 
       render();

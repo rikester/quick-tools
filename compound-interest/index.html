@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Compound Interest &amp; Coast-FIRE Calculator — QuickTools</title>
+  <meta name="description" content="Calculate compound interest growth, total contributions vs. investment gains, and Coast-FIRE readiness — 100% private in your browser." />
+  <meta property="og:title" content="Compound Interest & Coast-FIRE Calculator" />
+  <meta property="og:description" content="See how monthly investing compounds over 10 to 40 years and check your Coast-FIRE number." />
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #131a2e;
+      --surface-2: #1a2340;
+      --border: #2a365c;
+      --text: #eef2ff;
+      --muted: #9aa7cc;
+      --accent: #4f8cff;
+      --green: #22c55e;
+      --radius: 12px;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f4f6fb;
+        --surface: #ffffff;
+        --surface-2: #eef2f9;
+        --border: #d5deef;
+        --text: #111827;
+        --muted: #5b667d;
+        --accent: #2563eb;
+        --green: #16a34a;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px 16px 64px;
+    }
+    .container { max-width: 980px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    h1 { margin: 0; font-size: 1.65rem; letter-spacing: -0.02em; }
+    .sub { margin: 4px 0 0; color: var(--muted); font-size: 0.94rem; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 780px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .card h2 { margin: 0 0 14px; font-size: 1.08rem; }
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 13px; }
+    label { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+    input[type="number"] {
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.94rem;
+      width: 100%;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .stat-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-val { font-size: 1.45rem; font-weight: 700; margin-top: 4px; color: var(--green); }
+    button, .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 9px 15px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-success { background: var(--green); color: #fff; }
+    .btn-ghost { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+    .cta-banner {
+      margin-top: 20px;
+      background: linear-gradient(135deg, rgba(79,140,255,0.16), rgba(34,197,94,0.14));
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    .cta-banner h3 { margin: 0 0 4px; font-size: 1.12rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <a href="../" style="display:inline-block;margin-bottom:6px;font-size:0.85rem;color:var(--accent);text-decoration:none;font-weight:600;">&larr; All Free Tools</a>
+        <h1>Compound Interest &amp; Coast-FIRE Calculator</h1>
+        <p class="sub">Project long-term portfolio growth, contributions vs. interest earned, and your Coast-FIRE target.</p>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button id="copySummaryBtn" class="btn-ghost" type="button">Copy Result Summary</button>
+        <button id="exportCsvBtn" class="btn-ghost" type="button">Export CSV</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2>1. Portfolio Inputs</h2>
+        <div class="field">
+          <label for="principal">Current Invested Principal ($)</label>
+          <input id="principal" type="number" min="0" step="500" value="15000" />
+        </div>
+        <div class="field">
+          <label for="monthlyContrib">Monthly Contribution ($)</label>
+          <input id="monthlyContrib" type="number" min="0" step="50" value="500" />
+        </div>
+        <div class="field">
+          <label for="annualReturn">Expected Annual Return (% — Real / Inflation-Adj)</label>
+          <input id="annualReturn" type="number" min="0" max="20" step="0.5" value="7" />
+        </div>
+        <div class="field">
+          <label for="fireTarget">Target Retirement / FIRE Number ($)</label>
+          <input id="fireTarget" type="number" min="10000" step="25000" value="1000000" />
+        </div>
+        <div class="field">
+          <label for="yearsSlider">Time Horizon: <strong id="yearsLabel">20 years</strong></label>
+          <input id="yearsSlider" type="range" min="1" max="40" step="1" value="20" />
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>2. Projected Growth</h2>
+        <div class="stat-grid">
+          <div class="stat-box">
+            <div class="stat-label">Future Portfolio Value</div>
+            <div class="stat-val" id="outTotal">$0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Compound Growth Earned</div>
+            <div class="stat-val" id="outGrowth" style="color:var(--accent);">$0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Total Contributed</div>
+            <div class="stat-val" id="outContrib" style="color:var(--text);">$0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">4% Safe Annual Income</div>
+            <div class="stat-val" id="outSafe">$0/yr</div>
+          </div>
+        </div>
+        <p class="sub" id="summaryNote" style="margin-top:14px;"></p>
+      </section>
+    </div>
+
+    <section class="cta-banner">
+      <div>
+        <h3>Want the Pro Finance Automation Kit ($15)?</h3>
+        <p class="sub" style="margin:0;">Includes the Zero-Based Paycheck Allocator, 12-Month Net Worth Tracker CSV, and 7 Bill-Negotiation Scripts to free up more cash to invest.</p>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a class="btn btn-success" href="https://tshirtden.gumroad.com/l/rjgntg" target="_blank" rel="noopener noreferrer">Get Pro Finance Kit ($15) &rarr;</a>
+        <a class="btn btn-primary" href="https://tshirtden.gumroad.com/l/stmak" target="_blank" rel="noopener noreferrer">4-in-1 Bundle ($25) &rarr;</a>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top: 16px;">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:10px;">
+        <div>
+          <strong style="font-size: 1rem;">Free Weekly Tools &amp; AI Workflows (Boring Business AI)</strong>
+          <p class="sub" style="margin: 2px 0 0;">1 practical AI workflow every Tuesday. Zero hype, copy-paste templates included.</p>
+        </div>
+        <a class="btn btn-ghost" href="https://boring-business-ai.beehiiv.com/subscribe" target="_blank" rel="noopener noreferrer">Open Subscribe Page &rarr;</a>
+      </div>
+      <script async src="https://subscribe-forms.beehiiv.com/v3/loader.js" data-beehiiv-form="1113cbc6-6bc0-49e6-a602-f6e79cb4f0ed"></script>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const ids = ["principal", "monthlyContrib", "annualReturn", "fireTarget", "yearsSlider"];
+      function fmt(n) {
+        return "$" + Math.round(n).toLocaleString();
+      }
+      function calc() {
+        const P = Math.max(0, parseFloat(document.getElementById("principal").value) || 0);
+        const PMT = Math.max(0, parseFloat(document.getElementById("monthlyContrib").value) || 0);
+        const rAnnual = Math.max(0, parseFloat(document.getElementById("annualReturn").value) || 0) / 100;
+        const target = Math.max(1, parseFloat(document.getElementById("fireTarget").value) || 1000000);
+        const years = Math.max(1, parseInt(document.getElementById("yearsSlider").value, 10) || 20);
+
+        document.getElementById("yearsLabel").textContent = years + (years === 1 ? " year" : " years");
+
+        const r = rAnnual / 12;
+        const n = years * 12;
+        const fvPrincipal = P * Math.pow(1 + r, n);
+        const fvSeries = r > 0 ? PMT * ((Math.pow(1 + r, n) - 1) / r) : PMT * n;
+        const total = fvPrincipal + fvSeries;
+        const contrib = P + PMT * n;
+        const growth = Math.max(0, total - contrib);
+        const safeIncome = total * 0.04;
+        const coastNeededToday = target / Math.pow(1 + r, n);
+
+        document.getElementById("outTotal").textContent = fmt(total);
+        document.getElementById("outGrowth").textContent = fmt(growth);
+        document.getElementById("outContrib").textContent = fmt(contrib);
+        document.getElementById("outSafe").textContent = fmt(safeIncome) + "/yr";
+
+        const coastMsg = P >= coastNeededToday
+          ? `You have already hit Coast-FIRE for ${fmt(target)} in ${years} years!`
+          : `Coast-FIRE number today for ${fmt(target)} in ${years} yrs: ${fmt(coastNeededToday)} (${fmt(Math.max(0, coastNeededToday - P))} away).`;
+
+        document.getElementById("summaryNote").textContent =
+          `After ${years} years at ${Math.round(rAnnual * 1000) / 10}%/yr, ${Math.round((growth / Math.max(1, total)) * 100)}% of your portfolio comes from compound growth. ${coastMsg}`;
+
+        return { P, PMT, rAnnual: rAnnual * 100, years, total, contrib, growth, safeIncome };
+      }
+
+      ids.forEach((id) => document.getElementById(id).addEventListener("input", calc));
+
+      document.getElementById("copySummaryBtn").addEventListener("click", () => {
+        const d = calc();
+        const text = `Investing ${fmt(d.PMT)}/mo starting from ${fmt(d.P)} at ${Math.round(d.rAnnual * 10) / 10}%/yr grows to ${fmt(d.total)} in ${d.years} years (${fmt(d.growth)} from compound growth). Free calculator: https://rikester.github.io/quick-tools/compound-interest/`;
+        const btn = document.getElementById("copySummaryBtn");
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            btn.textContent = "Copied!";
+            setTimeout(() => (btn.textContent = "Copy Result Summary"), 2000);
+          });
+        }
+      });
+
+      document.getElementById("exportCsvBtn").addEventListener("click", () => {
+        const d = calc();
+        const rows = [
+          ["Metric", "Value"],
+          ["Initial_Principal", d.P],
+          ["Monthly_Contribution", d.PMT],
+          ["Annual_Return_Pct", d.rAnnual],
+          ["Years", d.years],
+          ["Future_Value", Math.round(d.total)],
+          ["Total_Contributed", Math.round(d.contrib)],
+          ["Compound_Growth", Math.round(d.growth)],
+          ["Safe_4Pct_Annual_Income", Math.round(d.safeIncome)]
+        ];
+        const csv = rows.map((r) => r.join(",")).join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "compound-interest-projection.csv";
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      calc();
+    })();
+  </script>
+</body>
+</html>

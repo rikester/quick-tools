@@ -6,7 +6,7 @@
 
 ---
 
-## 6 Free Browser Tools
+## 7 Free Browser Tools
 
 1. **Debt Payoff & Emergency Runway Calculator:** https://rikester.github.io/quick-tools/debt-calculator/
 2. **Job Application & Interview Pipeline Tracker:** https://rikester.github.io/quick-tools/job-tracker/
@@ -14,6 +14,7 @@
 4. **Salary Negotiation & Raise Compounding Calculator:** https://rikester.github.io/quick-tools/salary-calculator/
 5. **Subscription & Cash-Leak Auditor:** https://rikester.github.io/quick-tools/subscription-audit/
 6. **Interactive AI Prompt Builder:** https://rikester.github.io/quick-tools/prompt-builder/
+7. **Compound Interest & Coast-FIRE Calculator:** https://rikester.github.io/quick-tools/compound-interest/
 
 ---
 
