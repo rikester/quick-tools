@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interactive AI Prompt Builder — QuickTools</title>
+  <meta name="description" content="Fill simple fields to generate copy-paste AI workflow prompts for inbox triage, scope creep, meeting notes, content repurposing, and cold outreach." />
+  <meta property="og:title" content="Interactive AI Prompt Builder" />
+  <meta property="og:description" content="Stop staring at a blank prompt box. Assemble battle-tested AI prompts in 10 seconds." />
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #131a2e;
+      --surface-2: #1a2340;
+      --border: #2a365c;
+      --text: #eef2ff;
+      --muted: #9aa7cc;
+      --accent: #4f8cff;
+      --green: #22c55e;
+      --radius: 12px;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f4f6fb;
+        --surface: #ffffff;
+        --surface-2: #eef2f9;
+        --border: #d5deef;
+        --text: #111827;
+        --muted: #5b667d;
+        --accent: #2563eb;
+        --green: #16a34a;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px 16px 64px;
+    }
+    .container { max-width: 980px; margin: 0 auto; }
+    header { margin-bottom: 22px; }
+    h1 { margin: 0; font-size: 1.65rem; letter-spacing: -0.02em; }
+    .sub { margin: 4px 0 0; color: var(--muted); font-size: 0.94rem; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 780px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .card h2 { margin: 0 0 14px; font-size: 1.08rem; }
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 13px; }
+    label { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+    input, select, textarea {
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.92rem;
+      width: 100%;
+      font-family: inherit;
+    }
+    pre {
+      margin: 0;
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      white-space: pre-wrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88rem;
+      min-height: 170px;
+    }
+    button, .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 9px 15px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-success { background: var(--green); color: #fff; }
+    .btn-ghost { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+    .cta-banner {
+      margin-top: 20px;
+      background: linear-gradient(135deg, rgba(79,140,255,0.16), rgba(34,197,94,0.14));
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    .cta-banner h3 { margin: 0 0 4px; font-size: 1.12rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a href="../" style="display:inline-block;margin-bottom:6px;font-size:0.85rem;color:var(--accent);text-decoration:none;font-weight:600;">&larr; All Free Tools</a>
+      <h1>Interactive AI Prompt Builder</h1>
+      <p class="sub">Pick a proven workflow, fill the fields, and 1-click copy a ready-to-run prompt for ChatGPT, Claude, or Gemini.</p>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2>1. Choose Workflow &amp; Context</h2>
+        <div class="field">
+          <label for="workflowSel">Workflow Template</label>
+          <select id="workflowSel">
+            <option value="triage">1. 30-Second Inbox Triage</option>
+            <option value="scope">2. Scope Creep Boundary Script</option>
+            <option value="notes">3. Messy Notes to Action Plan</option>
+            <option value="repurpose">4. 1-to-5 Content Repurposer</option>
+            <option value="cold">5. High-Reply Cold Outreach Email</option>
+          </select>
+        </div>
+        <div id="dynamicFields"></div>
+      </section>
+
+      <section class="card">
+        <h2>2. Ready-to-Paste Prompt</h2>
+        <pre id="promptOut"></pre>
+        <div style="display:flex; align-items:center; gap:12px; margin-top:12px;">
+          <button id="copyBtn" class="btn-primary" type="button">Copy Prompt</button>
+          <span id="copyStatus" class="sub" style="margin:0;"></span>
+        </div>
+      </section>
+    </div>
+
+    <section class="cta-banner">
+      <div>
+        <h3>Want All 50 Copy-Paste AI Workflows + Weekly Ops CSV ($9)?</h3>
+        <p class="sub" style="margin:0;">Unlock all 50 bracketed workflows across Email, Research, SOPs, Content &amp; Personal Ops—or grab all 4 toolkits for $25.</p>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a class="btn btn-primary" href="https://tshirtden.gumroad.com/l/bcpxpt" target="_blank" rel="noopener noreferrer">Get 50 Workflows ($9) &rarr;</a>
+        <a class="btn btn-success" href="https://tshirtden.gumroad.com/l/stmak" target="_blank" rel="noopener noreferrer">4-in-1 Bundle ($25) &rarr;</a>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top: 16px;">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:10px;">
+        <div>
+          <strong style="font-size: 1rem;">Free Weekly Tools &amp; AI Workflows (Boring Business AI)</strong>
+          <p class="sub" style="margin: 2px 0 0;">1 practical AI workflow every Tuesday. Zero hype, copy-paste templates included.</p>
+        </div>
+        <a class="btn btn-ghost" href="https://boring-business-ai.beehiiv.com/subscribe" target="_blank" rel="noopener noreferrer">Open Subscribe Page &rarr;</a>
+      </div>
+      <script async src="https://subscribe-forms.beehiiv.com/v3/loader.js" data-beehiiv-form="1113cbc6-6bc0-49e6-a602-f6e79cb4f0ed"></script>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const TEMPLATES = {
+        triage: {
+          fields: [
+            { key: "emails", label: "Paste Messy Emails / Threads", type: "textarea", placeholder: "Paste 3-5 client emails here..." }
+          ],
+          build: (v) =>
+            `Summarize these emails into a clean table with columns: Sender | Core Ask | Urgency (High/Med/Low) | 1-Sentence Suggested Reply.\n\nEmails:\n${v.emails || "[PASTE_EMAILS]"}`
+        },
+        scope: {
+          fields: [
+            { key: "extra", label: "Extra Task Client Requested", type: "input", placeholder: "e.g. redesigning the checkout page" },
+            { key: "scope", label: "Original Agreed Scope", type: "input", placeholder: "e.g. 3 landing page sections" },
+            { key: "swap", label: "Existing Deliverable to Swap", type: "input", placeholder: "e.g. the FAQ section" },
+            { key: "price", label: "Add-On Price ($)", type: "input", placeholder: "250" }
+          ],
+          build: (v) =>
+            `A client asked for "${v.extra || "[EXTRA_TASK]"}" which is outside our agreed scope (${v.scope || "[ORIGINAL_SCOPE]"}). Draft a warm, collaborative reply offering two clear options: (A) swap it for ${v.swap || "[EXISTING_DELIVERABLE]"}, or (B) add it as a $${v.price || "[PRICE]"} add-on.`
+        },
+        notes: {
+          fields: [
+            { key: "notes", label: "Raw Meeting Notes", type: "textarea", placeholder: "Paste bullet points or transcript snippet..." }
+          ],
+          build: (v) =>
+            `Convert these raw meeting notes into three sections:\n1) Decisions Made\n2) Action Items (Owner + Due Date)\n3) Open Questions\n\nNotes:\n${v.notes || "[PASTE_NOTES]"}`
+        },
+        repurpose: {
+          fields: [
+            { key: "post", label: "Core Idea / Article / Post", type: "textarea", placeholder: "Paste your core tip or draft..." }
+          ],
+          build: (v) =>
+            `Turn this core idea into 5 ready-to-publish assets:\n1) A 5-post X thread\n2) A 150-word LinkedIn post\n3) A 30-second YouTube Shorts script\n4) A value-first Reddit guide (no spam)\n5) A 120-word newsletter blurb\n\nSource:\n${v.post || "[PASTE_SOURCE]"}`
+        },
+        cold: {
+          fields: [
+            { key: "role", label: "Target Role", type: "input", placeholder: "e.g. Operations Manager" },
+            { key: "company", label: "Company Name", type: "input", placeholder: "e.g. Acme Plumbing" },
+            { key: "obs", label: "Specific Observation", type: "input", placeholder: "e.g. no online booking form on mobile" },
+            { key: "win", label: "1 Concrete Quick Win", type: "input", placeholder: "e.g. a 60-sec quote estimator" }
+          ],
+          build: (v) =>
+            `Write a 75-word cold email to the ${v.role || "[ROLE]"} at ${v.company || "[COMPANY]"}. Open with this specific observation: "${v.obs || "[OBSERVATION]"}". Offer 1 concrete quick win (${v.win || "[QUICK_WIN]"}), keep the tone human and zero-fluff, and end with a low-friction yes/no question.`
+        }
+      };
+
+      const sel = document.getElementById("workflowSel");
+      const fieldsDiv = document.getElementById("dynamicFields");
+      const out = document.getElementById("promptOut");
+      const copyBtn = document.getElementById("copyBtn");
+      const copyStatus = document.getElementById("copyStatus");
+      let values = {};
+
+      function updateOutput() {
+        const tpl = TEMPLATES[sel.value];
+        out.textContent = tpl.build(values);
+      }
+
+      function renderFields() {
+        const tpl = TEMPLATES[sel.value];
+        values = {};
+        fieldsDiv.innerHTML = "";
+        tpl.fields.forEach((f) => {
+          const wrap = document.createElement("div");
+          wrap.className = "field";
+          const lbl = document.createElement("label");
+          lbl.textContent = f.label;
+          const el = document.createElement(f.type === "textarea" ? "textarea" : "input");
+          if (f.type === "textarea") el.rows = 4;
+          el.placeholder = f.placeholder;
+          el.addEventListener("input", (e) => {
+            values[f.key] = e.target.value;
+            updateOutput();
+          });
+          wrap.append(lbl, el);
+          fieldsDiv.appendChild(wrap);
+        });
+        updateOutput();
+      }
+
+      sel.addEventListener("change", renderFields);
+
+      copyBtn.addEventListener("click", () => {
+        const text = out.textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            copyStatus.textContent = "Copied!";
+            setTimeout(() => (copyStatus.textContent = ""), 2000);
+          });
+        }
+      });
+
+      renderFields();
+    })();
+  </script>
+</body>
+</html>

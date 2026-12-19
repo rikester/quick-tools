@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Subscription &amp; Cash-Leak Auditor — QuickTools</title>
+  <meta name="description" content="Audit recurring subscriptions, calculate annual cash saved, and see the 10-year invested opportunity cost — 100% private in your browser." />
+  <meta property="og:title" content="Subscription & Cash-Leak Auditor" />
+  <meta property="og:description" content="Spot recurring leaks in 60 seconds and see how much canceling them saves over 10 years." />
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #131a2e;
+      --surface-2: #1a2340;
+      --border: #2a365c;
+      --text: #eef2ff;
+      --muted: #9aa7cc;
+      --accent: #4f8cff;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --radius: 12px;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f4f6fb;
+        --surface: #ffffff;
+        --surface-2: #eef2f9;
+        --border: #d5deef;
+        --text: #111827;
+        --muted: #5b667d;
+        --accent: #2563eb;
+        --green: #16a34a;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px 16px 64px;
+    }
+    .container { max-width: 1020px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    h1 { margin: 0; font-size: 1.65rem; letter-spacing: -0.02em; }
+    .sub { margin: 4px 0 0; color: var(--muted); font-size: 0.94rem; }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 680px) { .metrics { grid-template-columns: 1fr; } }
+    .metric-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 18px;
+    }
+    .metric-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .metric-val { font-size: 1.55rem; font-weight: 700; margin-top: 4px; color: var(--green); }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+    .field { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 140px; }
+    label { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+    input, select {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.9rem;
+      width: 100%;
+    }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    button, .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-success { background: var(--green); color: #fff; }
+    .btn-ghost { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+    .btn-danger { background: transparent; color: var(--red); border-color: var(--border); padding: 4px 8px; font-size: 0.78rem; }
+    .cta-banner {
+      margin-top: 18px;
+      background: linear-gradient(135deg, rgba(79,140,255,0.16), rgba(34,197,94,0.14));
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    .cta-banner h3 { margin: 0 0 4px; font-size: 1.12rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <a href="../" style="display:inline-block;margin-bottom:6px;font-size:0.85rem;color:var(--accent);text-decoration:none;font-weight:600;">&larr; All Free Tools</a>
+        <h1>Subscription &amp; Cash-Leak Auditor</h1>
+        <p class="sub">Tag each recurring charge Keep, Pause, or Cancel—and see what those leaks cost over 10 years.</p>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button id="exportCsvBtn" class="btn-ghost" type="button">Export CSV</button>
+        <button id="resetBtn" class="btn-ghost" type="button">Reset Sample</button>
+      </div>
+    </header>
+
+    <section class="metrics">
+      <div class="metric-card">
+        <div class="metric-label">Monthly Savings (Cancel + Pause)</div>
+        <div class="metric-val" id="mMonthly">$0/mo</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Annual Cash Saved</div>
+        <div class="metric-val" id="mAnnual">$0/yr</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">10-Year Value (Invested @ 7%)</div>
+        <div class="metric-val" id="m10Yr" style="color:var(--accent);">$0</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <form id="addForm" class="row">
+        <div class="field" style="flex:1.5;">
+          <label for="subName">Subscription / Recurring Bill</label>
+          <input id="subName" type="text" placeholder="e.g. Streaming Bundle" required />
+        </div>
+        <div class="field">
+          <label for="subCost">Monthly Cost ($)</label>
+          <input id="subCost" type="number" min="0.5" step="0.5" placeholder="18" required />
+        </div>
+        <div class="field">
+          <label for="subAction">Decision</label>
+          <select id="subAction">
+            <option value="Cancel">Cancel</option>
+            <option value="Pause">Pause / Downgrade</option>
+            <option value="Keep">Keep</option>
+          </select>
+        </div>
+        <button class="btn-primary" type="submit">+ Add</button>
+      </form>
+
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Subscription</th>
+              <th>Monthly ($)</th>
+              <th>Action</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="cta-banner">
+      <div>
+        <h3>Want 7 Copy-Paste Cancellation &amp; Bill-Negotiation Scripts ($15)?</h3>
+        <p class="sub" style="margin:0;">Includes the Pro Finance Automation Kit: Paycheck Allocator CSV, 12-Month Net Worth Tracker, and retention scripts for internet, mobile, insurance &amp; APRs.</p>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a class="btn btn-success" href="https://tshirtden.gumroad.com/l/rjgntg" target="_blank" rel="noopener noreferrer">Get Pro Finance Kit ($15) &rarr;</a>
+        <a class="btn btn-primary" href="https://tshirtden.gumroad.com/l/stmak" target="_blank" rel="noopener noreferrer">4-in-1 Bundle ($25) &rarr;</a>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top: 16px;">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:10px;">
+        <div>
+          <strong style="font-size: 1rem;">Free Weekly Tools &amp; AI Workflows (Boring Business AI)</strong>
+          <p class="sub" style="margin: 2px 0 0;">1 practical AI workflow every Tuesday. Zero hype, copy-paste templates included.</p>
+        </div>
+        <a class="btn btn-ghost" href="https://boring-business-ai.beehiiv.com/subscribe" target="_blank" rel="noopener noreferrer">Open Subscribe Page &rarr;</a>
+      </div>
+      <script async src="https://subscribe-forms.beehiiv.com/v3/loader.js" data-beehiiv-form="1113cbc6-6bc0-49e6-a602-f6e79cb4f0ed"></script>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "quicktools_sub_audit_v1";
+      const ACTIONS = ["Keep", "Pause", "Cancel"];
+      const DEFAULTS = [
+        { id: 1, name: "Streaming Video #1", cost: 18, action: "Cancel" },
+        { id: 2, name: "Music / Audio Plan", cost: 12, action: "Keep" },
+        { id: 3, name: "Gym Membership", cost: 45, action: "Pause" },
+        { id: 4, name: "Cloud Storage", cost: 10, action: "Keep" },
+        { id: 5, name: "Food Delivery Pass", cost: 10, action: "Cancel" },
+        { id: 6, name: "Extra AI Tool", cost: 20, action: "Cancel" }
+      ];
+
+      let items = load();
+      const tbody = document.getElementById("tableBody");
+
+      function load() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) return parsed;
+          }
+        } catch (_) {}
+        return DEFAULTS.map((x) => ({ ...x }));
+      }
+
+      function save() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); } catch (_) {}
+      }
+
+      function fmt(n) {
+        return "$" + Math.round(n).toLocaleString();
+      }
+
+      function updateMetrics() {
+        const monthlySaved = items
+          .filter((i) => i.action === "Cancel" || i.action === "Pause")
+          .reduce((s, i) => s + (Number(i.cost) || 0), 0);
+        const annual = monthlySaved * 12;
+        const r = 0.07 / 12;
+        const n = 120;
+        const fv10 = monthlySaved > 0 ? monthlySaved * ((Math.pow(1 + r, n) - 1) / r) : 0;
+
+        document.getElementById("mMonthly").textContent = fmt(monthlySaved) + "/mo";
+        document.getElementById("mAnnual").textContent = fmt(annual) + "/yr";
+        document.getElementById("m10Yr").textContent = fmt(fv10);
+      }
+
+      function render() {
+        tbody.innerHTML = "";
+        items.forEach((item) => {
+          const tr = document.createElement("tr");
+
+          const tdName = document.createElement("td");
+          tdName.textContent = item.name;
+
+          const tdCost = document.createElement("td");
+          const costIn = document.createElement("input");
+          costIn.type = "number";
+          costIn.min = "0";
+          costIn.step = "0.5";
+          costIn.value = item.cost;
+          costIn.style.maxWidth = "110px";
+          costIn.addEventListener("input", (e) => {
+            item.cost = parseFloat(e.target.value) || 0;
+            save();
+            updateMetrics();
+          });
+          tdCost.appendChild(costIn);
+
+          const tdAct = document.createElement("td");
+          const sel = document.createElement("select");
+          sel.style.maxWidth = "150px";
+          ACTIONS.forEach((a) => {
+            const opt = document.createElement("option");
+            opt.value = a;
+            opt.textContent = a;
+            if (a === item.action) opt.selected = true;
+            sel.appendChild(opt);
+          });
+          sel.addEventListener("change", (e) => {
+            item.action = e.target.value;
+            save();
+            updateMetrics();
+          });
+          tdAct.appendChild(sel);
+
+          const tdDel = document.createElement("td");
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn-danger";
+          btn.textContent = "Remove";
+          btn.addEventListener("click", () => {
+            items = items.filter((x) => x.id !== item.id);
+            save();
+            render();
+          });
+          tdDel.appendChild(btn);
+
+          tr.append(tdName, tdCost, tdAct, tdDel);
+          tbody.appendChild(tr);
+        });
+        updateMetrics();
+      }
+
+      document.getElementById("addForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("subName").value.trim();
+        const cost = parseFloat(document.getElementById("subCost").value) || 0;
+        const action = document.getElementById("subAction").value;
+        if (!name || cost <= 0) return;
+        items.unshift({ id: Date.now(), name, cost, action });
+        save();
+        e.target.reset();
+        render();
+      });
+
+      document.getElementById("resetBtn").addEventListener("click", () => {
+        items = DEFAULTS.map((x) => ({ ...x }));
+        save();
+        render();
+      });
+
+      document.getElementById("exportCsvBtn").addEventListener("click", () => {
+        const rows = [["Subscription", "Monthly_USD", "Action"]];
+        items.forEach((i) => rows.push([`"${String(i.name).replace(/"/g, '""')}"`, i.cost, i.action]));
+        const csv = rows.map((r) => r.join(",")).join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "subscription-audit.csv";
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
