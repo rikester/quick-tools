@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Salary Negotiation &amp; Raise Compounding Calculator — QuickTools</title>
+  <meta name="description" content="See how negotiating $5k–$15k higher base salary compounds over 5 to 15 years with annual raises — 100% private in your browser." />
+  <meta property="og:title" content="Salary Negotiation & Raise Compounding Calculator" />
+  <meta property="og:description" content="Calculate the true 5-year and 10-year compounded lifetime value of a higher starting offer." />
+  <style>
+    :root {
+      --bg: #0c111d;
+      --surface: #141c2f;
+      --surface-2: #1c2742;
+      --border: #2c3a5e;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --green: #22c55e;
+      --radius: 12px;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f5f7fb;
+        --surface: #ffffff;
+        --surface-2: #eef2f8;
+        --border: #d4deee;
+        --text: #0f172a;
+        --muted: #64748b;
+        --accent: #4f46e5;
+        --green: #16a34a;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px 16px 64px;
+      line-height: 1.5;
+    }
+    .container { max-width: 980px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    h1 { margin: 0; font-size: 1.65rem; letter-spacing: -0.02em; }
+    .sub { margin: 4px 0 0; color: var(--muted); font-size: 0.94rem; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 780px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .card h2 { margin: 0 0 14px; font-size: 1.08rem; }
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 13px; }
+    label { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+    input[type="number"] {
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.94rem;
+      width: 100%;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .stat-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-val { font-size: 1.48rem; font-weight: 700; margin-top: 4px; color: var(--green); }
+    button, .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 9px 15px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-success { background: var(--green); color: #fff; }
+    .btn-ghost { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+    .cta-banner {
+      margin-top: 20px;
+      background: linear-gradient(135deg, rgba(99,102,241,0.16), rgba(34,197,94,0.14));
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    .cta-banner h3 { margin: 0 0 4px; font-size: 1.12rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <a href="../" style="display:inline-block;margin-bottom:6px;font-size:0.85rem;color:var(--accent);text-decoration:none;font-weight:600;">&larr; All Free Tools</a>
+        <h1>Salary Negotiation &amp; Raise Compounding Calculator</h1>
+        <p class="sub">See the true compounded lifetime value of negotiating a higher starting offer.</p>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button id="exportCsvBtn" class="btn-ghost" type="button">Export CSV</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2>1. Offer Comparison</h2>
+        <div class="field">
+          <label for="initialOffer">Initial Offer Base Salary ($)</label>
+          <input id="initialOffer" type="number" min="1000" step="1000" value="85000" />
+        </div>
+        <div class="field">
+          <label for="counterOffer">Target Counter-Offer Base ($)</label>
+          <input id="counterOffer" type="number" min="1000" step="1000" value="93000" />
+        </div>
+        <div class="field">
+          <label for="signingBonus">Negotiated Signing Bonus ($)</label>
+          <input id="signingBonus" type="number" min="0" step="500" value="3000" />
+        </div>
+        <div class="field">
+          <label for="annualRaise">Average Annual Raise (%)</label>
+          <input id="annualRaise" type="number" min="0" max="25" step="0.5" value="4" />
+        </div>
+        <div class="field">
+          <label for="yearsHorizon">Career Horizon: <strong id="yearsLabel">10 years</strong></label>
+          <input id="yearsHorizon" type="range" min="1" max="15" step="1" value="10" />
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>2. Compounded Negotiation Gain</h2>
+        <div class="stat-grid">
+          <div class="stat-box">
+            <div class="stat-label">Year 1 Extra Cash</div>
+            <div class="stat-val" id="outYear1">$0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">5-Year Gain</div>
+            <div class="stat-val" id="out5Yr">$0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label" id="horizonLabel">10-Year Total Gain</div>
+            <div class="stat-val" id="outHorizon">$0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">ROI of a $12 Script Kit</div>
+            <div class="stat-val" id="outRoi" style="color:var(--accent);">0x</div>
+          </div>
+        </div>
+        <p class="sub" id="summaryNote" style="margin-top:14px;"></p>
+      </section>
+    </div>
+
+    <section class="cta-banner">
+      <div>
+        <h3>Want Word-for-Word Counter-Offer &amp; Recruiter Scripts ($12)?</h3>
+        <p class="sub" style="margin:0;">Includes the polite Counter-Offer Email template, Early-Stage Salary Deflection script, and STAR Interview Builder.</p>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a class="btn btn-success" href="https://tshirtden.gumroad.com/l/sfwklnk" target="_blank" rel="noopener noreferrer">Get Career Kit ($12) &rarr;</a>
+        <a class="btn btn-primary" href="https://tshirtden.gumroad.com/l/stmak" target="_blank" rel="noopener noreferrer">4-in-1 Bundle ($25) &rarr;</a>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top: 16px;">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:10px;">
+        <div>
+          <strong style="font-size: 1rem;">Free Weekly Tools &amp; AI Workflows (Boring Business AI)</strong>
+          <p class="sub" style="margin: 2px 0 0;">1 practical AI workflow every Tuesday. Zero hype, copy-paste templates included.</p>
+        </div>
+        <a class="btn btn-ghost" href="https://boring-business-ai.beehiiv.com/subscribe" target="_blank" rel="noopener noreferrer">Open Subscribe Page &rarr;</a>
+      </div>
+      <script async src="https://subscribe-forms.beehiiv.com/v3/loader.js" data-beehiiv-form="1113cbc6-6bc0-49e6-a602-f6e79cb4f0ed"></script>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const ids = ["initialOffer", "counterOffer", "signingBonus", "annualRaise", "yearsHorizon"];
+      function fmt(n) {
+        return "$" + Math.round(n).toLocaleString();
+      }
+      function cumulative(base, raisePct, years) {
+        let total = 0;
+        let current = base;
+        for (let y = 1; y <= years; y++) {
+          total += current;
+          current *= (1 + raisePct);
+        }
+        return total;
+      }
+      function calc() {
+        const init = Math.max(0, parseFloat(document.getElementById("initialOffer").value) || 0);
+        const counter = Math.max(0, parseFloat(document.getElementById("counterOffer").value) || 0);
+        const bonus = Math.max(0, parseFloat(document.getElementById("signingBonus").value) || 0);
+        const raisePct = Math.max(0, parseFloat(document.getElementById("annualRaise").value) || 0) / 100;
+        const years = Math.max(1, parseInt(document.getElementById("yearsHorizon").value, 10) || 10);
+
+        document.getElementById("yearsLabel").textContent = years + (years === 1 ? " year" : " years");
+        document.getElementById("horizonLabel").textContent = years + "-Year Total Gain";
+
+        const yr1Gain = (counter - init) + bonus;
+        const gain5 = (cumulative(counter, raisePct, 5) - cumulative(init, raisePct, 5)) + bonus;
+        const gainN = (cumulative(counter, raisePct, years) - cumulative(init, raisePct, years)) + bonus;
+        const roi = Math.max(0, Math.round(gainN / 12));
+
+        document.getElementById("outYear1").textContent = fmt(yr1Gain);
+        document.getElementById("out5Yr").textContent = fmt(gain5);
+        document.getElementById("outHorizon").textContent = fmt(gainN);
+        document.getElementById("outRoi").textContent = roi.toLocaleString() + "x";
+        document.getElementById("summaryNote").textContent =
+          `Negotiating a ${fmt(counter - init)} base bump + ${fmt(bonus)} signing bonus compounds into ${fmt(gainN)} extra lifetime earnings over ${years} years at ${Math.round(raisePct * 1000) / 10}% annual raises.`;
+
+        return { init, counter, bonus, raisePct: raisePct * 100, years, yr1Gain, gain5, gainN };
+      }
+
+      ids.forEach((id) => document.getElementById(id).addEventListener("input", calc));
+
+      document.getElementById("exportCsvBtn").addEventListener("click", () => {
+        const d = calc();
+        const rows = [
+          ["Metric", "Value"],
+          ["Initial_Offer_Base", d.init],
+          ["Counter_Offer_Base", d.counter],
+          ["Signing_Bonus", d.bonus],
+          ["Annual_Raise_Pct", d.raisePct],
+          ["Horizon_Years", d.years],
+          ["Year_1_Extra_Cash", Math.round(d.yr1Gain)],
+          ["Five_Year_Gain", Math.round(d.gain5)],
+          ["Horizon_Total_Gain", Math.round(d.gainN)]
+        ];
+        const csv = rows.map((r) => r.join(",")).join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "salary-negotiation-compounding.csv";
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      calc();
+    })();
+  </script>
+</body>
+</html>

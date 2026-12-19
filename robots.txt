@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://rikester.github.io/quick-tools/sitemap.xml

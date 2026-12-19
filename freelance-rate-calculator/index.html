@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Freelance Rate &amp; Quarterly Tax Calculator — QuickTools</title>
+  <meta name="description" content="Calculate your minimum freelance hourly rate, full-day rate, monthly gross target, and quarterly tax set-aside — 100% private in your browser." />
+  <meta property="og:title" content="Freelance Rate & Quarterly Tax Calculator" />
+  <meta property="og:description" content="Plug in your target take-home pay, billable hours, and tax rate to see your real minimum hourly and day rate." />
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #131a2e;
+      --surface-2: #1a2340;
+      --border: #2a365c;
+      --text: #eef2ff;
+      --muted: #9aa7cc;
+      --accent: #4f8cff;
+      --green: #22c55e;
+      --radius: 12px;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f4f6fb;
+        --surface: #ffffff;
+        --surface-2: #eef2f9;
+        --border: #d5deef;
+        --text: #111827;
+        --muted: #5b667d;
+        --accent: #2563eb;
+        --green: #16a34a;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px 16px 64px;
+    }
+    .container { max-width: 980px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    h1 { margin: 0; font-size: 1.65rem; letter-spacing: -0.02em; }
+    .sub { margin: 4px 0 0; color: var(--muted); font-size: 0.94rem; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 780px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .card h2 { margin: 0 0 14px; font-size: 1.08rem; }
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 13px; }
+    label { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+    input {
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.94rem;
+      width: 100%;
+    }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .stat-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-val { font-size: 1.5rem; font-weight: 700; margin-top: 4px; color: var(--green); }
+    button, .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 9px 15px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-success { background: var(--green); color: #fff; }
+    .btn-ghost { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+    .cta-banner {
+      margin-top: 20px;
+      background: linear-gradient(135deg, rgba(79,140,255,0.16), rgba(34,197,94,0.14));
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    .cta-banner h3 { margin: 0 0 4px; font-size: 1.12rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <a href="../" style="display:inline-block;margin-bottom:6px;font-size:0.85rem;color:var(--accent);text-decoration:none;font-weight:600;">&larr; All Free Tools</a>
+        <h1>Freelance Rate &amp; Quarterly Tax Calculator</h1>
+        <p class="sub">Work backward from your desired take-home income—accounting for taxes, expenses, time off, and non-billable hours.</p>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button id="exportCsvBtn" class="btn-ghost" type="button">Export CSV</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2>1. Your Income &amp; Schedule</h2>
+        <div class="field">
+          <label for="takeHome">Target Annual Take-Home Pay ($)</label>
+          <input id="takeHome" type="number" min="1000" step="1000" value="85000" />
+        </div>
+        <div class="field">
+          <label for="expenses">Annual Business Expenses ($)</label>
+          <input id="expenses" type="number" min="0" step="250" value="4000" />
+        </div>
+        <div class="field">
+          <label for="taxRate">Effective Tax Rate (% — Income + Self-Employment)</label>
+          <input id="taxRate" type="number" min="0" max="60" step="1" value="28" />
+        </div>
+        <div class="field">
+          <label for="billableHrs">Billable Hours / Week</label>
+          <input id="billableHrs" type="number" min="1" max="80" step="1" value="25" />
+        </div>
+        <div class="field">
+          <label for="weeksOff">Weeks Off / Year (Vacation + Sick + Holidays)</label>
+          <input id="weeksOff" type="number" min="0" max="40" step="1" value="4" />
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>2. Your Required Rates</h2>
+        <div class="stat-grid">
+          <div class="stat-box">
+            <div class="stat-label">Min Hourly Rate</div>
+            <div class="stat-val" id="outHourly">$0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Full-Day Rate (8h)</div>
+            <div class="stat-val" id="outDay">$0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Monthly Gross Target</div>
+            <div class="stat-val" id="outMonthly" style="color:var(--accent);">$0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Quarterly Tax Set-Aside</div>
+            <div class="stat-val" id="outTax" style="color:var(--text);">$0</div>
+          </div>
+        </div>
+        <p class="sub" id="summaryNote" style="margin-top:14px;"></p>
+      </section>
+    </div>
+
+    <section class="cta-banner">
+      <div>
+        <h3>Save 5+ Hours/Week on Client Admin &amp; Ops</h3>
+        <p class="sub" style="margin:0;">Grab our 50 Copy-Paste AI Workflows (\$9) or get all 4 toolkits in the All-Access Solopreneur Bundle (\$25 — Save 30%).</p>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a class="btn btn-primary" href="https://tshirtden.gumroad.com/l/bcpxpt" target="_blank" rel="noopener noreferrer">50 AI Workflows ($9) &rarr;</a>
+        <a class="btn btn-success" href="https://tshirtden.gumroad.com/l/stmak" target="_blank" rel="noopener noreferrer">4-in-1 Bundle ($25) &rarr;</a>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top: 16px;">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:10px;">
+        <div>
+          <strong style="font-size: 1rem;">Free Weekly Tools &amp; AI Workflows (Boring Business AI)</strong>
+          <p class="sub" style="margin: 2px 0 0;">1 practical AI workflow every Tuesday. Zero hype, copy-paste templates included.</p>
+        </div>
+        <a class="btn btn-ghost" href="https://boring-business-ai.beehiiv.com/subscribe" target="_blank" rel="noopener noreferrer">Open Subscribe Page &rarr;</a>
+      </div>
+      <script async src="https://subscribe-forms.beehiiv.com/v3/loader.js" data-beehiiv-form="1113cbc6-6bc0-49e6-a602-f6e79cb4f0ed"></script>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const ids = ["takeHome", "expenses", "taxRate", "billableHrs", "weeksOff"];
+      function fmt(n) {
+        return "$" + Math.round(n).toLocaleString();
+      }
+      function calc() {
+        const takeHome = Math.max(0, parseFloat(document.getElementById("takeHome").value) || 0);
+        const expenses = Math.max(0, parseFloat(document.getElementById("expenses").value) || 0);
+        const taxPct = Math.min(80, Math.max(0, parseFloat(document.getElementById("taxRate").value) || 0)) / 100;
+        const hrsWk = Math.max(1, parseFloat(document.getElementById("billableHrs").value) || 1);
+        const weeksOff = Math.min(51, Math.max(0, parseFloat(document.getElementById("weeksOff").value) || 0));
+
+        const preTaxProfit = takeHome / Math.max(0.1, 1 - taxPct);
+        const annualGross = preTaxProfit + expenses;
+        const annualTaxes = preTaxProfit - takeHome;
+        const workingWeeks = Math.max(1, 52 - weeksOff);
+        const totalBillableHrs = workingWeeks * hrsWk;
+
+        const hourly = annualGross / totalBillableHrs;
+        const dayRate = hourly * 8;
+        const monthlyGross = annualGross / 12;
+        const quarterlyTax = annualTaxes / 4;
+
+        document.getElementById("outHourly").textContent = fmt(hourly) + "/hr";
+        document.getElementById("outDay").textContent = fmt(dayRate);
+        document.getElementById("outMonthly").textContent = fmt(monthlyGross);
+        document.getElementById("outTax").textContent = fmt(quarterlyTax);
+        document.getElementById("summaryNote").textContent =
+          `Based on ${workingWeeks} working weeks (${totalBillableHrs.toLocaleString()} billable hrs/yr), you need ${fmt(annualGross)} annual gross revenue to net ${fmt(takeHome)} after ${fmt(annualTaxes)} in taxes and ${fmt(expenses)} in expenses.`;
+
+        return { takeHome, expenses, taxPct: taxPct * 100, hrsWk, weeksOff, hourly, dayRate, monthlyGross, quarterlyTax, annualGross };
+      }
+
+      ids.forEach((id) => document.getElementById(id).addEventListener("input", calc));
+
+      document.getElementById("exportCsvBtn").addEventListener("click", () => {
+        const d = calc();
+        const rows = [
+          ["Metric", "Value"],
+          ["Target_Annual_Take_Home", d.takeHome],
+          ["Annual_Expenses", d.expenses],
+          ["Effective_Tax_Rate_Pct", d.taxPct],
+          ["Billable_Hours_Per_Week", d.hrsWk],
+          ["Weeks_Off_Per_Year", d.weeksOff],
+          ["Required_Annual_Gross", Math.round(d.annualGross)],
+          ["Min_Hourly_Rate", Math.round(d.hourly)],
+          ["Full_Day_Rate_8h", Math.round(d.dayRate)],
+          ["Monthly_Gross_Target", Math.round(d.monthlyGross)],
+          ["Quarterly_Tax_Set_Aside", Math.round(d.quarterlyTax)]
+        ];
+        const csv = rows.map((r) => r.join(",")).join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "freelance-rate-plan.csv";
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      calc();
+    })();
+  </script>
+</body>
+</html>
