@@ -1,0 +1,416 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Job Application &amp; Interview Pipeline Tracker</title>
+  <style>
+    :root {
+      --bg: #0c111d;
+      --surface: #141c2f;
+      --surface-2: #1c2742;
+      --border: #2c3a5e;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --radius: 12px;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f5f7fb;
+        --surface: #ffffff;
+        --surface-2: #eef2f8;
+        --border: #d4deee;
+        --text: #0f172a;
+        --muted: #64748b;
+        --accent: #4f46e5;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px 16px 64px;
+      line-height: 1.5;
+    }
+    .container { max-width: 1060px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    h1 { margin: 0; font-size: 1.6rem; letter-spacing: -0.02em; }
+    .sub { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 720px) { .metrics { grid-template-columns: repeat(2, 1fr); } }
+    .metric-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+    .metric-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .metric-val { font-size: 1.5rem; font-weight: 700; margin-top: 4px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1.2fr 0.9fr 1fr 1.2fr auto;
+      gap: 10px;
+      align-items: end;
+    }
+    @media (max-width: 860px) { .form-grid { grid-template-columns: 1fr 1fr; } }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    label { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    input, select {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.88rem;
+      width: 100%;
+    }
+    button, .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-ghost { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+    .btn-success { background: var(--green); color: #fff; }
+    .btn-danger { background: transparent; color: var(--red); border-color: var(--border); padding: 4px 8px; font-size: 0.78rem; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .cta-banner {
+      background: linear-gradient(135deg, rgba(99,102,241,0.16), rgba(34,197,94,0.14));
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    .cta-banner h3 { margin: 0 0 4px; font-size: 1.12rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <a href="../" style="display:inline-block;margin-bottom:6px;font-size:0.85rem;color:var(--accent);text-decoration:none;font-weight:600;">&larr; All Free Tools</a><h1>Job Application &amp; Interview Pipeline</h1>
+        <p class="sub">Track every role, follow-up date, and interview stage â€” saved locally in your browser.</p>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button id="exportCsvBtn" class="btn-ghost" type="button">Export CSV</button>
+        <button id="resetBtn" class="btn-ghost" type="button">Reset Sample</button>
+      </div>
+    </header>
+
+    <section class="metrics">
+      <div class="metric-card">
+        <div class="metric-label">Total Applied</div>
+        <div class="metric-val" id="mTotal">0</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Active Interviews</div>
+        <div class="metric-val" id="mInterviews">0</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Offers</div>
+        <div class="metric-val" id="mOffers">0</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Response Rate</div>
+        <div class="metric-val" id="mRate">0%</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <form id="addForm" class="form-grid">
+        <div class="field">
+          <label for="companyIn">Company</label>
+          <input id="companyIn" type="text" placeholder="e.g. Stripe" required />
+        </div>
+        <div class="field">
+          <label for="roleIn">Role</label>
+          <input id="roleIn" type="text" placeholder="e.g. Product Ops" required />
+        </div>
+        <div class="field">
+          <label for="statusIn">Stage</label>
+          <select id="statusIn">
+            <option value="Applied">Applied</option>
+            <option value="Recruiter Screen">Recruiter Screen</option>
+            <option value="Interview">Interview</option>
+            <option value="Offer">Offer</option>
+            <option value="Rejected">Rejected</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="dateIn">Applied Date</label>
+          <input id="dateIn" type="date" />
+        </div>
+        <div class="field">
+          <label for="notesIn">Next Step / Contact</label>
+          <input id="notesIn" type="text" placeholder="e.g. Follow up Tue" />
+        </div>
+        <button class="btn-primary" type="submit">+ Add Role</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="toolbar">
+        <input id="searchIn" type="search" placeholder="Filter by company, role, or notes..." style="max-width: 320px;" />
+        <select id="filterStage" style="max-width: 190px;">
+          <option value="ALL">All Stages</option>
+          <option value="Applied">Applied</option>
+          <option value="Recruiter Screen">Recruiter Screen</option>
+          <option value="Interview">Interview</option>
+          <option value="Offer">Offer</option>
+          <option value="Rejected">Rejected</option>
+        </select>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Company</th>
+              <th>Role</th>
+              <th>Stage</th>
+              <th>Applied</th>
+              <th>Next Step / Contact</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="cta-banner">
+      <div>
+        <h3>Want the Outreach, STAR Interview &amp; Salary Negotiation Kit ($12)?</h3>
+        <p class="sub" style="margin:0;">Copy-paste cold recruiter DMs, follow-up scripts, STAR answer builder, and counter-offer templates.</p>
+      </div>
+      <!-- REPLACE GUMROAD_BET_D_URL WITH YOUR LIVE PRODUCT LINK -->
+      <a class="btn btn-success" href="https://gumroad.com/l/GUMROAD_BET_D_URL" target="_blank" rel="noopener noreferrer">
+        Get the Career Kit ($12) &rarr;
+      </a>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "income_engine_job_tracker_v1";
+      const STAGES = ["Applied", "Recruiter Screen", "Interview", "Offer", "Rejected"];
+      const SAMPLE_JOBS = [
+        { id: 1, company: "Linear", role: "Operations Specialist", status: "Interview", date: "2026-12-10", notes: "Hiring manager call Thu" },
+        { id: 2, company: "Notion", role: "Solutions Associate", status: "Recruiter Screen", date: "2026-12-14", notes: "Sent thank-you DM" },
+        { id: 3, company: "Figma", role: "Program Coordinator", status: "Applied", date: "2026-12-16", notes: "Follow up on Dec 23" }
+      ];
+
+      let jobs = loadJobs();
+      const tableBody = document.getElementById("tableBody");
+      const searchIn = document.getElementById("searchIn");
+      const filterStage = document.getElementById("filterStage");
+
+      function loadJobs() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) return parsed;
+          }
+        } catch (_) {}
+        return SAMPLE_JOBS.map((j) => ({ ...j }));
+      }
+
+      function saveJobs() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(jobs));
+        } catch (_) {}
+      }
+
+      function updateMetrics() {
+        const total = jobs.length;
+        const interviews = jobs.filter((j) => j.status === "Recruiter Screen" || j.status === "Interview").length;
+        const offers = jobs.filter((j) => j.status === "Offer").length;
+        const responded = jobs.filter((j) => j.status !== "Applied").length;
+        const rate = total ? Math.round((responded / total) * 100) : 0;
+
+        document.getElementById("mTotal").textContent = total;
+        document.getElementById("mInterviews").textContent = interviews;
+        document.getElementById("mOffers").textContent = offers;
+        document.getElementById("mRate").textContent = rate + "%";
+      }
+
+      function render() {
+        const q = searchIn.value.trim().toLowerCase();
+        const st = filterStage.value;
+
+        const filtered = jobs.filter((j) => {
+          const matchStage = st === "ALL" || j.status === st;
+          const matchText =
+            j.company.toLowerCase().includes(q) ||
+            j.role.toLowerCase().includes(q) ||
+            (j.notes && j.notes.toLowerCase().includes(q));
+          return matchStage && matchText;
+        });
+
+        tableBody.innerHTML = "";
+        if (!filtered.length) {
+          const tr = document.createElement("tr");
+          const td = document.createElement("td");
+          td.colSpan = 6;
+          td.style.color = "var(--muted)";
+          td.textContent = "No matching applications yet.";
+          tr.appendChild(td);
+          tableBody.appendChild(tr);
+          updateMetrics();
+          return;
+        }
+
+        filtered.forEach((j) => {
+          const tr = document.createElement("tr");
+
+          const tdComp = document.createElement("td");
+          tdComp.textContent = j.company;
+
+          const tdRole = document.createElement("td");
+          tdRole.textContent = j.role;
+
+          const tdStage = document.createElement("td");
+          const sel = document.createElement("select");
+          STAGES.forEach((s) => {
+            const opt = document.createElement("option");
+            opt.value = s;
+            opt.textContent = s;
+            if (s === j.status) opt.selected = true;
+            sel.appendChild(opt);
+          });
+          sel.addEventListener("change", (e) => {
+            j.status = e.target.value;
+            saveJobs();
+            updateMetrics();
+          });
+          tdStage.appendChild(sel);
+
+          const tdDate = document.createElement("td");
+          tdDate.textContent = j.date || "â€”";
+
+          const tdNotes = document.createElement("td");
+          const noteIn = document.createElement("input");
+          noteIn.type = "text";
+          noteIn.value = j.notes || "";
+          noteIn.addEventListener("input", (e) => {
+            j.notes = e.target.value;
+            saveJobs();
+          });
+          tdNotes.appendChild(noteIn);
+
+          const tdAct = document.createElement("td");
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn-danger";
+          delBtn.textContent = "Delete";
+          delBtn.addEventListener("click", () => {
+            jobs = jobs.filter((item) => item.id !== j.id);
+            saveJobs();
+            render();
+          });
+          tdAct.appendChild(delBtn);
+
+          tr.append(tdComp, tdRole, tdStage, tdDate, tdNotes, tdAct);
+          tableBody.appendChild(tr);
+        });
+
+        updateMetrics();
+      }
+
+      document.getElementById("addForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const company = document.getElementById("companyIn").value.trim();
+        const role = document.getElementById("roleIn").value.trim();
+        const status = document.getElementById("statusIn").value;
+        const date = document.getElementById("dateIn").value || new Date().toISOString().slice(0, 10);
+        const notes = document.getElementById("notesIn").value.trim();
+        if (!company || !role) return;
+
+        jobs.unshift({ id: Date.now(), company, role, status, date, notes });
+        saveJobs();
+        e.target.reset();
+        render();
+      });
+
+      searchIn.addEventListener("input", render);
+      filterStage.addEventListener("change", render);
+
+      document.getElementById("resetBtn").addEventListener("click", () => {
+        jobs = SAMPLE_JOBS.map((j) => ({ ...j }));
+        saveJobs();
+        render();
+      });
+
+      document.getElementById("exportCsvBtn").addEventListener("click", () => {
+        const rows = [["Company", "Role", "Stage", "Date", "Notes"]];
+        jobs.forEach((j) => {
+          rows.push([
+            `"${String(j.company).replace(/"/g, '""')}"`,
+            `"${String(j.role).replace(/"/g, '""')}"`,
+            j.status,
+            j.date || "",
+            `"${String(j.notes || "").replace(/"/g, '""')}"`
+          ]);
+        });
+        const csv = rows.map((r) => r.join(",")).join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "job-pipeline.csv";
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
+
