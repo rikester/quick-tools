@@ -1,10 +1,10 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Subscription &amp; Cash-Leak Auditor — QuickTools</title>
-  <meta name="description" content="Audit recurring subscriptions, calculate annual cash saved, and see the 10-year invested opportunity cost — 100% private in your browser." />
+  <title>Subscription &amp; Cash-Leak Auditor â€” QuickTools</title>
+  <meta name="description" content="Audit recurring subscriptions, calculate annual cash saved, and see the 10-year invested opportunity cost â€” 100% private in your browser." />
   <meta property="og:title" content="Subscription & Cash-Leak Auditor" />
   <meta property="og:description" content="Spot recurring leaks in 60 seconds and see how much canceling them saves over 10 years." />
   <style>
@@ -123,11 +123,12 @@
 </head>
 <body>
   <div class="container">
+    <div style="background:linear-gradient(90deg,#16a34a,#2563eb);color:#fff;text-align:center;padding:9px 14px;font-size:0.88rem;font-weight:600;border-radius:8px;margin-bottom:18px;">2027 Reset Sale: Use code <code style="background:rgba(0,0,0,0.25);padding:2px 6px;border-radius:4px;">NEWYEAR25</code> for 25% off any Pro Kit on Gumroad &rarr; <a href="https://tshirtden.gumroad.com/l/stmak" target="_blank" rel="noopener noreferrer" style="color:#fff;text-decoration:underline;">Get 4-in-1 Bundle ($18.75)</a></div>
     <header>
       <div>
         <a href="../" style="display:inline-block;margin-bottom:6px;font-size:0.85rem;color:var(--accent);text-decoration:none;font-weight:600;">&larr; All Free Tools</a>
         <h1>Subscription &amp; Cash-Leak Auditor</h1>
-        <p class="sub">Tag each recurring charge Keep, Pause, or Cancel—and see what those leaks cost over 10 years.</p>
+        <p class="sub">Tag each recurring charge Keep, Pause, or Cancelâ€”and see what those leaks cost over 10 years.</p>
       </div>
       <div style="display:flex; gap:8px;">
         <button id="copySummaryBtn" class="btn-ghost" type="button">Copy Result Summary</button>
@@ -310,7 +311,7 @@
         const monthlySaved = items.filter((i) => i.action === "Cancel" || i.action === "Pause").reduce((s, i) => s + (Number(i.cost) || 0), 0);
         const r = 0.07 / 12;
         const fv10 = monthlySaved > 0 ? monthlySaved * ((Math.pow(1 + r, 120) - 1) / r) : 0;
-        const text = `I just audited my subscriptions and found ${fmt(monthlySaved)}/mo (${fmt(monthlySaved * 12)}/yr) in leaks — worth ${fmt(fv10)} invested over 10 years. Free auditor: https://rikester.github.io/quick-tools/subscription-audit/`;
+        const text = `I just audited my subscriptions and found ${fmt(monthlySaved)}/mo (${fmt(monthlySaved * 12)}/yr) in leaks â€” worth ${fmt(fv10)} invested over 10 years. Free auditor: https://rikester.github.io/quick-tools/subscription-audit/`;
         const btn = document.getElementById("copySummaryBtn");
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(text).then(() => {
@@ -343,7 +344,7 @@
         const monthlySaved = items.filter((i) => i.action === "Cancel" || i.action === "Pause").reduce((s, i) => s + (Number(i.cost) || 0), 0);
         const r = 0.07 / 12;
         const fv10 = monthlySaved > 0 ? monthlySaved * ((Math.pow(1 + r, 120) - 1) / r) : 0;
-        const text = `I just audited my subscriptions and found ${fmt(monthlySaved)}/mo (${fmt(monthlySaved * 12)}/yr) in leaks — worth ${fmt(fv10)} invested over 10 years. Free auditor: https://rikester.github.io/quick-tools/subscription-audit/`;
+        const text = `I just audited my subscriptions and found ${fmt(monthlySaved)}/mo (${fmt(monthlySaved * 12)}/yr) in leaks â€” worth ${fmt(fv10)} invested over 10 years. Free auditor: https://rikester.github.io/quick-tools/subscription-audit/`;
         const btn = document.getElementById("copySummaryBtn");
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(text).then(() => {
@@ -363,7 +364,7 @@
         const monthlySaved = items.filter((i) => i.action === "Cancel" || i.action === "Pause").reduce((s, i) => s + (Number(i.cost) || 0), 0);
         const r = 0.07 / 12;
         const fv10 = monthlySaved > 0 ? monthlySaved * ((Math.pow(1 + r, 120) - 1) / r) : 0;
-        const text = `I just audited my subscriptions and found ${fmt(monthlySaved)}/mo (${fmt(monthlySaved * 12)}/yr) in leaks — worth ${fmt(fv10)} invested over 10 years. Free auditor: https://rikester.github.io/quick-tools/subscription-audit/`;
+        const text = `I just audited my subscriptions and found ${fmt(monthlySaved)}/mo (${fmt(monthlySaved * 12)}/yr) in leaks â€” worth ${fmt(fv10)} invested over 10 years. Free auditor: https://rikester.github.io/quick-tools/subscription-audit/`;
         const btn = document.getElementById("copySummaryBtn");
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(text).then(() => {
@@ -393,7 +394,7 @@
         const monthlySaved = items.filter((i) => i.action === "Cancel" || i.action === "Pause").reduce((s, i) => s + (Number(i.cost) || 0), 0);
         const r = 0.07 / 12;
         const fv10 = monthlySaved > 0 ? monthlySaved * ((Math.pow(1 + r, 120) - 1) / r) : 0;
-        const text = `I just audited my subscriptions and found ${fmt(monthlySaved)}/mo (${fmt(monthlySaved * 12)}/yr) in leaks — worth ${fmt(fv10)} invested over 10 years. Free auditor: https://rikester.github.io/quick-tools/subscription-audit/`;
+        const text = `I just audited my subscriptions and found ${fmt(monthlySaved)}/mo (${fmt(monthlySaved * 12)}/yr) in leaks â€” worth ${fmt(fv10)} invested over 10 years. Free auditor: https://rikester.github.io/quick-tools/subscription-audit/`;
         const btn = document.getElementById("copySummaryBtn");
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(text).then(() => {
@@ -408,3 +409,4 @@
   </script>
 </body>
 </html>
+
