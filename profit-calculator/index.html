@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Side Hustle &amp; Digital Product Profit Calculator — QuickTools</title>
+  <meta name="description" content="Calculate exact Gumroad, Etsy, and Stripe fees, net profit per sale, break-even units, and sales needed to hit $1k-$10k/mo — 100% private in your browser." />
+  <meta property="og:title" content="Side Hustle & Digital Product Profit Calculator" />
+  <meta property="og:description" content="See your true net margin after Etsy, Gumroad, or Stripe fees and how many sales you need to hit your monthly goal." />
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #131a2e;
+      --surface-2: #1a2340;
+      --border: #2a365c;
+      --text: #eef2ff;
+      --muted: #9aa7cc;
+      --accent: #4f8cff;
+      --green: #22c55e;
+      --radius: 12px;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f4f6fb;
+        --surface: #ffffff;
+        --surface-2: #eef2f9;
+        --border: #d5deef;
+        --text: #111827;
+        --muted: #5b667d;
+        --accent: #2563eb;
+        --green: #16a34a;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px 16px 64px;
+    }
+    .container { max-width: 980px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    h1 { margin: 0; font-size: 1.65rem; letter-spacing: -0.02em; }
+    .sub { margin: 4px 0 0; color: var(--muted); font-size: 0.94rem; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 780px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .card h2 { margin: 0 0 14px; font-size: 1.08rem; }
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 13px; }
+    label { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+    input, select {
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.94rem;
+      width: 100%;
+    }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .stat-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-val { font-size: 1.48rem; font-weight: 700; margin-top: 4px; color: var(--green); }
+    button, .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 9px 15px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-success { background: var(--green); color: #fff; }
+    .btn-ghost { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+    .cta-banner {
+      margin-top: 20px;
+      background: linear-gradient(135deg, rgba(79,140,255,0.16), rgba(34,197,94,0.14));
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    .cta-banner h3 { margin: 0 0 4px; font-size: 1.12rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div style="background:linear-gradient(90deg,#16a34a,#2563eb);color:#fff;text-align:center;padding:9px 14px;font-size:0.88rem;font-weight:600;border-radius:8px;margin-bottom:18px;">2027 Reset Sale: Use code <code style="background:rgba(0,0,0,0.25);padding:2px 6px;border-radius:4px;">NEWYEAR25</code> for 25% off any Pro Kit on Gumroad &rarr; <a href="https://tshirtden.gumroad.com/l/stmak" target="_blank" rel="noopener noreferrer" style="color:#fff;text-decoration:underline;">Get 4-in-1 Bundle ($18.75)</a></div>
+    <header>
+      <div>
+        <a href="../" style="display:inline-block;margin-bottom:6px;font-size:0.85rem;color:var(--accent);text-decoration:none;font-weight:600;">&larr; All Free Tools</a>
+        <h1>Side Hustle &amp; Digital Product Profit Calculator</h1>
+        <p class="sub">Calculate exact Gumroad, Etsy, or Stripe fees, net profit per sale, break-even units, and sales needed for your monthly goal.</p>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button id="copySummaryBtn" class="btn-ghost" type="button">Copy Result Summary</button>
+        <button id="exportCsvBtn" class="btn-ghost" type="button">Export CSV</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2>1. Pricing &amp; Platform Fees</h2>
+        <div class="field">
+          <label for="platformSel">Platform Fee Preset</label>
+          <select id="platformSel">
+            <option value="gumroad">Gumroad (10% flat)</option>
+            <option value="etsy">Etsy Digital (6.5% + 3% + $0.45)</option>
+            <option value="stripe">Stripe / Lemon Squeezy (2.9% + $0.30)</option>
+            <option value="custom">Custom Fee %</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="customFee">Platform Fee (%) — auto-filled or custom</label>
+          <input id="customFee" type="number" min="0" max="50" step="0.1" value="10" />
+        </div>
+        <div class="field">
+          <label for="price">Product Price ($)</label>
+          <input id="price" type="number" min="1" step="0.5" value="15" />
+        </div>
+        <div class="field">
+          <label for="fixedCosts">Monthly Fixed Tool / Ad Costs ($)</label>
+          <input id="fixedCosts" type="number" min="0" step="5" value="25" />
+        </div>
+        <div class="field">
+          <label for="goalNet">Monthly Net Income Goal ($)</label>
+          <input id="goalNet" type="number" min="100" step="250" value="1000" />
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>2. Unit Economics &amp; Goal</h2>
+        <div class="stat-grid">
+          <div class="stat-box">
+            <div class="stat-label">Net Profit / Sale</div>
+            <div class="stat-val" id="outNetSale">$0.00</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Profit Margin</div>
+            <div class="stat-val" id="outMargin">0%</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Break-Even Sales / Mo</div>
+            <div class="stat-val" id="outBreakEven" style="color:var(--text);">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Sales Needed for Goal</div>
+            <div class="stat-val" id="outSalesGoal" style="color:var(--accent);">0/mo</div>
+          </div>
+        </div>
+        <p class="sub" id="summaryNote" style="margin-top:14px;"></p>
+      </section>
+    </div>
+
+    <section class="cta-banner">
+      <div>
+        <h3>Want All 4 Solopreneur Toolkits in One Download ($18.75 with NEWYEAR25)?</h3>
+        <p class="sub" style="margin:0;">Includes Pro Finance Kit, 50 Copy-Paste AI Workflows + Ops CSV, Career &amp; Salary Kit, and QuickClient Chrome Extension.</p>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a class="btn btn-success" href="https://tshirtden.gumroad.com/l/stmak" target="_blank" rel="noopener noreferrer">Get 4-in-1 Bundle ($25) &rarr;</a>
+        <a class="btn btn-primary" href="https://tshirtden.gumroad.com/l/bcpxpt" target="_blank" rel="noopener noreferrer">50 AI Workflows ($9) &rarr;</a>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top: 16px;">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:10px;">
+        <div>
+          <strong style="font-size: 1rem;">Free Weekly Tools &amp; AI Workflows (Boring Business AI)</strong>
+          <p class="sub" style="margin: 2px 0 0;">1 practical AI workflow every Tuesday. Zero hype, copy-paste templates included.</p>
+        </div>
+        <a class="btn btn-ghost" href="https://boring-business-ai.beehiiv.com/subscribe" target="_blank" rel="noopener noreferrer">Open Subscribe Page &rarr;</a>
+      </div>
+      <script async src="https://subscribe-forms.beehiiv.com/v3/loader.js" data-beehiiv-form="1113cbc6-6bc0-49e6-a602-f6e79cb4f0ed"></script>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const PRESETS = {
+        gumroad: { pct: 10.0, fixedFee: 0.0 },
+        etsy: { pct: 9.5, fixedFee: 0.45 },
+        stripe: { pct: 2.9, fixedFee: 0.30 }
+      };
+
+      const platformSel = document.getElementById("platformSel");
+      const customFeeEl = document.getElementById("customFee");
+      const priceEl = document.getElementById("price");
+      const fixedCostsEl = document.getElementById("fixedCosts");
+      const goalNetEl = document.getElementById("goalNet");
+
+      function calc() {
+        const mode = platformSel.value;
+        const pct = Math.min(80, Math.max(0, parseFloat(customFeeEl.value) || 0)) / 100;
+        const fixedPerSale = PRESETS[mode] ? PRESETS[mode].fixedFee : 0;
+        const price = Math.max(0.5, parseFloat(priceEl.value) || 0);
+        const fixedMo = Math.max(0, parseFloat(fixedCostsEl.value) || 0);
+        const goal = Math.max(0, parseFloat(goalNetEl.value) || 0);
+
+        const feePerSale = price * pct + fixedPerSale;
+        const netPerSale = Math.max(0.01, price - feePerSale);
+        const margin = (netPerSale / price) * 100;
+        const breakEven = fixedMo > 0 ? Math.ceil(fixedMo / netPerSale) : 0;
+        const salesGoal = Math.ceil((goal + fixedMo) / netPerSale);
+        const dailyGoal = (salesGoal / 30).toFixed(1);
+
+        document.getElementById("outNetSale").textContent = "$" + netPerSale.toFixed(2);
+        document.getElementById("outMargin").textContent = margin.toFixed(1) + "%";
+        document.getElementById("outBreakEven").textContent = breakEven + " sales";
+        document.getElementById("outSalesGoal").textContent = salesGoal + "/mo";
+        document.getElementById("summaryNote").textContent =
+          `At $${price.toFixed(2)} (${mode}), you keep $${netPerSale.toFixed(2)} per sale after $${feePerSale.toFixed(2)} in fees. You need ${salesGoal} sales/month (~${dailyGoal}/day) to net $${goal.toLocaleString()}/mo.`;
+
+        return { mode, price, feePerSale, netPerSale, margin, fixedMo, goal, breakEven, salesGoal };
+      }
+
+      platformSel.addEventListener("change", () => {
+        const p = PRESETS[platformSel.value];
+        if (p) customFeeEl.value = p.pct;
+        calc();
+      });
+
+      [customFeeEl, priceEl, fixedCostsEl, goalNetEl].forEach((el) => {
+        el.addEventListener("input", calc);
+      });
+
+      document.getElementById("copySummaryBtn").addEventListener("click", () => {
+        const d = calc();
+        const text = `Digital Product Math ($${d.price.toFixed(2)} on ${d.mode}): Keep $${d.netPerSale.toFixed(2)}/sale (${d.margin.toFixed(1)}% margin) -> need ${d.salesGoal} sales/mo to net $${d.goal.toLocaleString()}/mo. Free calculator: https://rikester.github.io/quick-tools/profit-calculator/`;
+        const btn = document.getElementById("copySummaryBtn");
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            btn.textContent = "Copied!";
+            setTimeout(() => (btn.textContent = "Copy Result Summary"), 2000);
+          });
+        }
+      });
+
+      document.getElementById("exportCsvBtn").addEventListener("click", () => {
+        const d = calc();
+        const rows = [
+          ["Metric", "Value"],
+          ["Platform", d.mode],
+          ["Price_USD", d.price.toFixed(2)],
+          ["Fee_Per_Sale_USD", d.feePerSale.toFixed(2)],
+          ["Net_Profit_Per_Sale_USD", d.netPerSale.toFixed(2)],
+          ["Profit_Margin_Pct", d.margin.toFixed(1)],
+          ["Monthly_Fixed_Costs_USD", d.fixedMo],
+          ["Monthly_Net_Goal_USD", d.goal],
+          ["Break_Even_Sales_Per_Mo", d.breakEven],
+          ["Sales_Needed_For_Goal_Per_Mo", d.salesGoal]
+        ];
+        const csv = rows.map((r) => r.join(",")).join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "side-hustle-profit-plan.csv";
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      calc();
+    })();
+  </script>
+</body>
+</html>
